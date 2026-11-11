@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "files": [
+    ".vitepress/data/security-notes.json",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig1_overview.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig2_brain.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig3_memory.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig4_tools.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig5_multiagent.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig6_environment.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_fig7_taxonomy_local.png",
+    "ai/security/assets/2503-09648/A_Survey_on_Trustworthy_LLM_Agents_Threats_and_Countermeasures/images/2503.09648_table1_survey_comparison_local.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig1_overview.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig21_position_and_control.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig2_task_difficulty.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig6_model_tradeoffs.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig7_suite_asr.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig8_attack_comparison.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_fig9_defense_tradeoffs.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_table1_environments.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_table2_attacker_knowledge.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_table3_model_results.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_table4_attack_results.png",
+    "ai/security/assets/file-e3a22f266f67b18f/AgentDojo_A_Dynamic_Environment_to_Evaluate_Prompt_Injection_Attacks_and_Defenses_for_LLM_Agents/images/agentdojo_table5_defense_results.png",
+    "ai/security/papers/2503-09648.md",
+    "ai/security/papers/file-e3a22f266f67b18f.md"
+  ]
+}

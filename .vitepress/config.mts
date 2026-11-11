@@ -1,21 +1,39 @@
 import { defineConfig } from 'vitepress'
 import mathjax3 from 'markdown-it-mathjax3'
+import researchData from './data/security-notes.json'
+
+const researchSidebar = [
+  { text: '智能体安全', items: [{ text: '研究笔记目录', link: '/ai/security/' }] },
+  {
+    text: '论文精读',
+    items: researchData.notes.map((note) => ({
+      text: note.subtitle || note.title,
+      link: note.url
+    }))
+  },
+  { text: '继续阅读', items: [{ text: 'AI 与 Agent 学习笔记', link: '/ai/introduce' }] }
+]
 
 export default defineConfig({
   title: "JZH的学习日志",
   description: "CTF | 嵌入式 | Agent学习笔记",
+  lang: 'zh-CN',
+  srcExclude: ['scripts/**', 'RESEARCH-PUBLISHING.md'],
   
   themeConfig: {
     // 1. 顶部导航栏：可以一键切换大板块
     nav: [
       { text: '首页', link: '/' },
+      { text: '智能体安全', link: '/ai/security/' },
       { text: 'CTF攻防学习笔记', link: '/ctf/introduce' },
       { text: '嵌入式学习笔记', link: '/embed/introduce' },
       { text: 'Agent学习笔记', link: '/ai/introduce' }
     ],
 
     // 2. 左侧侧边栏：让每个板块下面都可以无限细分小专题
-    sidebar: [
+    sidebar: {
+      '/ai/security/': researchSidebar,
+      '/': [
       {
         text: '🚩 CTF攻防之路',
         collapsed: false, // 是否默认展开
@@ -143,6 +161,7 @@ export default defineConfig({
               text: '🔽 论文笔记',
               collapsed: false, // 展开里面的三级菜单
               items: [
+                { text: '智能体安全研究', link: '/ai/security/' },
                 { text: '基于llm的智能体安全', link: '/ai/llm-Agent' },
               ]
             }
@@ -152,7 +171,38 @@ export default defineConfig({
 
         ]
       }
-    ],
+      ]
+    },
+
+    outline: { level: [2, 3], label: '本页目录' },
+    docFooter: { prev: '上一篇', next: '下一篇' },
+    returnToTopLabel: '返回顶部',
+    sidebarMenuLabel: '目录',
+    darkModeSwitchLabel: '切换主题',
+    search: {
+      provider: 'local',
+      options: {
+        detailedView: true,
+        miniSearch: {
+          options: {
+            // Index Chinese characters alongside English terms so Chinese
+            // phrases inside paragraphs remain searchable without spaces.
+            tokenize: (text: string) => text.toLowerCase().match(/[\p{Script=Han}]|[\p{Script=Latin}\p{N}_]+/gu) || []
+          },
+          searchOptions: { combineWith: 'AND', prefix: true, fuzzy: false }
+        },
+        translations: {
+          button: { buttonText: '搜索笔记', buttonAriaLabel: '搜索全部笔记' },
+          modal: {
+            noResultsText: '没有找到相关笔记',
+            resetButtonTitle: '清空搜索',
+            backButtonTitle: '返回',
+            displayDetails: '显示详细内容',
+            footer: { selectText: '打开', navigateText: '切换', closeText: '关闭' }
+          }
+        }
+      }
+    },
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com' }

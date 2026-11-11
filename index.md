@@ -6,7 +6,9 @@ hero:
   text: "CTF、嵌入式与AI"
   tagline: "做中学、学中做"
   actions:
-    # 🌟 把第一个核心大按钮改成你的群论笔记！
+    - theme: brand
+      text: 智能体安全研究
+      link: /ai/security/
     - theme: brand
       text: CTF笔记
       link: /ctf/introduce
@@ -18,6 +20,9 @@ hero:
       link: /ai/introduce
 
 features:
+  - title: 智能体安全研究
+    details: 论文精读、威胁模型与研究线索，按主题查找与持续更新。
+    link: /ai/security/
   - title: 🚩 1. CTF
     details: 学习网安知识笔记，现在有CTF（PWN）方向题解以及国密算法
     link: /ctf/introduce

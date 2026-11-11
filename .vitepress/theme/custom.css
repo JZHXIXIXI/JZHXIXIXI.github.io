@@ -13,6 +13,7 @@
 
 /* 当切换到深色模式（Dark Mode）时，我们还可以让它更酷 */
 .dark {
+  --vp-c-text-1: #e2e8f0;
   /* 深色模式下的科技绿 */
   --vp-c-brand-1: #00dc82;
   /* 深色模式下的纯黑背景，更有黑客帝国的质感 */
@@ -24,4 +25,29 @@
 .vp-doc div[class*="language-"] {
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 论文图表保持清晰；密集插图可通过键盘或点击放大。 */
+.vp-doc img[data-research-zoom] {
+  cursor: zoom-in;
+  border-radius: 6px;
+  margin: 22px auto;
+  background: white;
+}
+
+.vp-doc img[data-research-zoom]:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 4px;
+}
+
+.vp-doc table {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .research-catalog * {
+    transition: none !important;
+  }
 }

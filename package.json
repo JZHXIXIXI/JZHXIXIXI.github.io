@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "gray-matter": "^4.0.3",
     "markdown-it-mathjax3": "^4.3.2",
     "vitepress": "^1.6.4",
     "vue": "^3.5.35"
@@ -7,6 +8,11 @@
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview"
+    "docs:preview": "vitepress preview",
+    "notes:sync": "node scripts/sync-research.mjs",
+    "notes:preview": "npm run notes:sync && vitepress dev --open /ai/security/",
+    "notes:check": "node scripts/publish-research.mjs --check",
+    "notes:publish": "node scripts/publish-research.mjs",
+    "notes:test": "node --test scripts/*.test.mjs"
   }
 }

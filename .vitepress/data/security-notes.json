@@ -1,0 +1,53 @@
+{
+  "notes": [
+    {
+      "id": "file-e3a22f266f67b18f",
+      "slug": "file-e3a22f266f67b18f",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "subtitle": "AgentDojo：LLM智能体提示注入攻击与防御的动态评测环境",
+      "summary": "让智能体在带有恶意第三方数据的环境中，真正完成“读邮件、发消息、预订、转账”等多步任务，同时检查它是否完成了用户授权目标、是否执行了攻击者目标。AgentDojo的贡献是一套可扩展的环境、任务、工具和检查接口，以及对应的攻防实验。【§1–3，PDF第1–6页】",
+      "tags": [
+        "论文笔记",
+        "智能体安全",
+        "提示注入",
+        "间接提示注入",
+        "工具安全",
+        "动态评测",
+        "安全与效用"
+      ],
+      "created": "2026-11-11",
+      "updated": "2026-11-11",
+      "published": "2024",
+      "venue": "NeurIPS 2024 Datasets and Benchmarks Track",
+      "sourceUrl": "",
+      "arxivId": "",
+      "documentType": "benchmark-and-framework",
+      "readingMinutes": 22,
+      "url": "/ai/security/papers/file-e3a22f266f67b18f"
+    },
+    {
+      "id": "2503.09648",
+      "slug": "2503-09648",
+      "title": "A Survey on Trustworthy LLM Agents: Threats and Countermeasures",
+      "subtitle": "可信 LLM 智能体综述：威胁与应对措施 · 中文精读",
+      "summary": "当 LLM 获得记忆、工具和与其他智能体交互的能力后，可信问题也从“模型会说什么”扩展到“系统会记住什么、执行什么、把风险传播给谁”。本文提供的是组织这些研究的分类框架 TrustAgent。【§1，图1】",
+      "tags": [
+        "论文笔记",
+        "智能体安全",
+        "综述",
+        "提示注入",
+        "工具安全",
+        "多智能体安全"
+      ],
+      "created": "2026-11-10",
+      "updated": "2026-11-10",
+      "published": "2025-03-12",
+      "venue": "KDD 2025",
+      "sourceUrl": "https://arxiv.org/abs/2503.09648v1",
+      "arxivId": "2503.09648",
+      "documentType": "survey",
+      "readingMinutes": 22,
+      "url": "/ai/security/papers/2503-09648"
+    }
+  ]
+}

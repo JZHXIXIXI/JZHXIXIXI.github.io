@@ -1,7 +1,17 @@
 import DefaultTheme from 'vitepress/theme'
-// 引入我们刚刚写的自定义样式
+import { h } from 'vue'
+import ResearchCatalog from './components/ResearchCatalog.vue'
+import ResearchNoteMeta from './components/ResearchNoteMeta.vue'
+import ResearchImageViewer from './components/ResearchImageViewer.vue'
 import './custom.css'
 
 export default {
-  extends: DefaultTheme
+  extends: DefaultTheme,
+  Layout: () => h(DefaultTheme.Layout, null, {
+    'layout-bottom': () => h(ResearchImageViewer)
+  }),
+  enhanceApp({ app }) {
+    app.component('ResearchCatalog', ResearchCatalog)
+    app.component('ResearchNoteMeta', ResearchNoteMeta)
+  }
 }
