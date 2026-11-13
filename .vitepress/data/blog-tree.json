@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "sourceRoot": "00_Blog",
+  "routeBase": "/blog",
+  "tree": {
+    "path": "",
+    "title": "个人博客",
+    "url": "/blog/",
+    "directories": [
+      {
+        "path": "嵌入式",
+        "title": "嵌入式",
+        "url": "/blog/嵌入式/",
+        "directories": [],
+        "notes": []
+      },
+      {
+        "path": "随笔",
+        "title": "随笔",
+        "url": "/blog/随笔/",
+        "directories": [],
+        "notes": []
+      },
+      {
+        "path": "项目",
+        "title": "项目",
+        "url": "/blog/项目/",
+        "directories": [],
+        "notes": []
+      },
+      {
+        "path": "AI",
+        "title": "AI",
+        "url": "/blog/ai/",
+        "directories": [],
+        "notes": []
+      },
+      {
+        "path": "CTF",
+        "title": "CTF",
+        "url": "/blog/ctf/",
+        "directories": [],
+        "notes": []
+      }
+    ],
+    "notes": []
+  }
+}

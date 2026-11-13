@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "sourceRoot": "00_Blog",
+  "routeBase": "/blog",
+  "files": [
+    ".vitepress/data/blog-tree.json",
+    "blog/ai/index.md",
+    "blog/ctf/index.md",
+    "blog/index.md",
+    "blog/嵌入式/index.md",
+    "blog/随笔/index.md",
+    "blog/项目/index.md"
+  ],
+  "entries": {
+    "": [
+      "blog/index.md"
+    ],
+    "嵌入式": [
+      "blog/嵌入式/index.md"
+    ],
+    "随笔": [
+      "blog/随笔/index.md"
+    ],
+    "项目": [
+      "blog/项目/index.md"
+    ],
+    "AI": [
+      "blog/ai/index.md"
+    ],
+    "CTF": [
+      "blog/ctf/index.md"
+    ]
+  }
+}

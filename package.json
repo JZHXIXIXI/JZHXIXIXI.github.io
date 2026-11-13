@@ -13,6 +13,10 @@
     "notes:preview": "npm run notes:sync && vitepress dev --open /ai/security/",
     "notes:check": "node scripts/publish-research.mjs --check",
     "notes:publish": "node scripts/publish-research.mjs",
-    "notes:test": "node --test scripts/*.test.mjs"
+    "notes:test": "node --test scripts/*.test.mjs",
+    "blog:init": "node scripts/init-blog-source.mjs",
+    "blog:sync": "node scripts/sync-blog.mjs",
+    "blog:publish": "node scripts/publish-research.mjs --blog",
+    "blog:test": "node --test scripts/sync-blog.test.mjs scripts/publish-research.test.mjs"
   }
 }

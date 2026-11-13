@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { run, publishResearch } from './publish-research.mjs'
+import { run, publishResearch, publishBlog, collectPublishPaths } from './publish-research.mjs'
 
 const git = (cwd, ...args) => run('git', args, { cwd })
 
@@ -145,4 +145,115 @@ test('仅检查模式验证快照，不提交或改变暂存内容', async t => 
   assert.equal(result.checked, true)
   assert.equal((await git(root, 'rev-parse', 'HEAD')).stdout, head)
   assert.equal((await git(root, 'diff', '--cached')).stdout, indexBefore)
+})
+
+async function blogSyncFixture({ rootDir, scopePath }) {
+  assert.equal(scopePath, 'AI')
+  const files = [
+    'blog/AI/index.md',
+    'blog/AI/new-note.md',
+    'blog/.blog-manifest.json',
+    '.vitepress/data/blog-tree.json'
+  ]
+  await fs.mkdir(path.join(rootDir, 'blog/AI'), { recursive: true })
+  await fs.writeFile(path.join(rootDir, 'blog/AI/index.md'), '# AI\n')
+  await fs.writeFile(path.join(rootDir, 'blog/AI/new-note.md'), '# New note\n')
+  await fs.writeFile(path.join(rootDir, 'blog/.blog-manifest.json'), JSON.stringify({ version: 1, files }))
+  await fs.mkdir(path.join(rootDir, '.vitepress/data'), { recursive: true })
+  await fs.writeFile(path.join(rootDir, '.vitepress/data/blog-tree.json'), '{"version":1}\n')
+  return { scopePath, generatedPaths: files, removedPaths: [] }
+}
+
+test('博客目录发布只提交当前范围及博客目录数据', async t => {
+  const { root } = await fixture(t)
+  await fs.mkdir(path.join(root, 'blog/CTF'), { recursive: true })
+  await fs.writeFile(path.join(root, 'blog/CTF/keep.md'), '# Keep sibling\n')
+  await git(root, 'add', 'blog/CTF/keep.md')
+  await git(root, 'commit', '-m', 'seed sibling blog')
+  await git(root, 'push')
+  await fs.writeFile(path.join(root, 'unrelated.md'), 'staged other\n')
+  await git(root, 'add', 'unrelated.md')
+  const result = await publishBlog({
+    rootDir: root,
+    blogScope: 'AI',
+    syncBlogFn: blogSyncFixture,
+    fetchRemote: false,
+    log: () => {},
+    buildFn: async candidate => {
+      assert.equal(await fs.readFile(path.join(candidate, 'blog/AI/new-note.md'), 'utf8'), '# New note\n')
+      assert.equal(await fs.readFile(path.join(candidate, 'blog/CTF/keep.md'), 'utf8'), '# Keep sibling\n')
+    }
+  })
+  assert.equal(result.committed, true)
+  const committed = (await git(root, 'diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')).stdout.split('\n').filter(Boolean).sort()
+  assert.deepEqual(committed, ['.vitepress/data/blog-tree.json', 'blog/.blog-manifest.json', 'blog/AI/index.md', 'blog/AI/new-note.md'])
+  assert.equal((await git(root, 'show', ':unrelated.md')).stdout, 'staged other')
+  assert.equal(await fs.readFile(path.join(root, 'blog/CTF/keep.md'), 'utf8'), '# Keep sibling\n')
+})
+
+test('博客目录同步器不能写入当前范围之外的路径', async t => {
+  const { root } = await fixture(t)
+  await assert.rejects(
+    collectPublishPaths(root, { scopePath: 'AI', generatedPaths: ['blog/CTF/leak.md'], removedPaths: [] }, '', 'blog'),
+    /管理范围外的路径/
+  )
+})
+
+test('按源目录映射发布中文主题的 slug 页面和附件，不包含兄弟目录', async t => {
+  const { root } = await fixture(t)
+  const manifestPath = 'blog/.blog-manifest.json'
+  const dataPath = '.vitepress/data/blog-tree.json'
+  const oldFiles = [manifestPath, dataPath, 'blog/index.md', 'blog/security/index.md', 'blog/security/old.md', 'blog/assets/智能体安全/old.png', 'blog/ctf/index.md']
+  const oldManifest = {
+    version: 1,
+    files: oldFiles,
+    entries: {
+      '': ['blog/index.md'],
+      '智能体安全': ['blog/security/index.md', 'blog/security/old.md', 'blog/assets/智能体安全/old.png'],
+      CTF: ['blog/ctf/index.md']
+    }
+  }
+  await fs.mkdir(path.join(root, 'blog/security'), { recursive: true })
+  await fs.mkdir(path.join(root, 'blog/assets/智能体安全'), { recursive: true })
+  await fs.mkdir(path.join(root, 'blog/ctf'), { recursive: true })
+  await fs.mkdir(path.join(root, '.vitepress/data'), { recursive: true })
+  await fs.writeFile(path.join(root, 'blog/security/index.md'), '# Security\n')
+  await fs.writeFile(path.join(root, 'blog/security/old.md'), '# Old\n')
+  await fs.writeFile(path.join(root, 'blog/assets/智能体安全/old.png'), 'old')
+  await fs.writeFile(path.join(root, 'blog/ctf/index.md'), '# CTF\n')
+  await fs.writeFile(path.join(root, 'blog/index.md'), '# Blog\n')
+  await fs.writeFile(path.join(root, dataPath), '{"version":1}\n')
+  await fs.writeFile(path.join(root, manifestPath), JSON.stringify(oldManifest))
+  await git(root, 'add', 'blog', '.vitepress/data/blog-tree.json')
+  await git(root, 'commit', '-m', 'seed blog manifest')
+  await git(root, 'push')
+
+  const newFiles = [manifestPath, dataPath, 'blog/index.md', 'blog/security/index.md', 'blog/security/new.md', 'blog/assets/智能体安全/image.png', 'blog/ctf/index.md']
+  const currentManifest = {
+    version: 1,
+    files: newFiles,
+    entries: {
+      '': ['blog/index.md'],
+      '智能体安全': ['blog/security/index.md'],
+      '智能体安全/新文章.md': ['blog/security/new.md', 'blog/assets/智能体安全/image.png'],
+      CTF: ['blog/ctf/index.md']
+    }
+  }
+  await fs.writeFile(path.join(root, 'blog/security/new.md'), '# New\n')
+  await fs.writeFile(path.join(root, 'blog/assets/智能体安全/image.png'), 'image')
+  await fs.writeFile(path.join(root, dataPath), '{"version":1,"updated":true}\n')
+  await fs.writeFile(path.join(root, manifestPath), JSON.stringify(currentManifest))
+  const paths = await collectPublishPaths(root, {
+    scopePath: '智能体安全',
+    generatedPaths: [manifestPath, dataPath, 'blog/security/index.md', 'blog/security/new.md', 'blog/assets/智能体安全/image.png'],
+    removedPaths: ['blog/security/old.md', 'blog/assets/智能体安全/old.png']
+  }, 'origin/main', 'blog')
+
+  assert.ok(paths.includes('blog/security/new.md'))
+  assert.ok(paths.includes('blog/assets/智能体安全/image.png'))
+  assert.ok(paths.includes('blog/security/old.md'))
+  assert.ok(paths.includes('blog/assets/智能体安全/old.png'))
+  assert.ok(paths.includes(dataPath))
+  assert.ok(paths.includes(manifestPath))
+  assert.equal(paths.includes('blog/ctf/index.md'), false)
 })

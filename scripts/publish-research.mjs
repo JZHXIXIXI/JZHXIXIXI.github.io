@@ -16,6 +16,18 @@ export const FEATURE_PATHS = [
   '发布研究笔记.cmd', '预览研究笔记.cmd', 'RESEARCH-PUBLISHING.md'
 ]
 
+// Files needed to build the site when a folder-based blog publication is run.
+// Generated blog content is selected separately from this list via its manifest.
+export const BLOG_FEATURE_PATHS = [
+  ...FEATURE_PATHS,
+  '.vitepress/theme/components/BlogDirectory.vue',
+  '.vitepress/data/blog-tree.json',
+  'scripts/sync-blog.mjs', 'scripts/sync-blog.test.mjs', 'scripts/blog.config.json', 'scripts/init-blog-source.mjs',
+  '发布博客内容.cmd', '预览博客内容.cmd',
+  // Keep the earlier names recognized for repositories that already created them.
+  '发布博客目录.cmd', '预览博客目录.cmd', 'BLOG-PUBLISHING.md'
+]
+
 export async function run(command, args, { cwd, env = {}, inherit = false, allowFailure = false } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -46,24 +58,88 @@ function relativePath(value) {
   return normalized
 }
 
-export async function collectPublishPaths(rootDir, syncResult, upstream = '') {
+function normalizeScopePath(value = '') {
+  const normalized = String(value).replaceAll('\\', '/').replace(/^\.\/$/, '')
+  if (!normalized || normalized === '.') return ''
+  const parts = normalized.split('/')
+  if (path.isAbsolute(value) || /^[A-Za-z]:/.test(normalized) || parts.some(part => !part || part === '.' || part === '..') || normalized.includes('\0')) {
+    throw new Error(`无效的博客目录范围：${value}`)
+  }
+  return parts.join('/')
+}
+
+function sourcePathInScope(sourcePath, scopePath) {
+  return !scopePath || !sourcePath || sourcePath === scopePath || sourcePath.startsWith(`${scopePath}/`) || scopePath.startsWith(`${sourcePath}/`)
+}
+
+function blogManifestPaths(manifest, scopePath) {
+  if (!manifest || manifest.version !== 1 || !Array.isArray(manifest.files)) throw new Error('历史博客同步清单无效，停止发布。')
+  const safeOutput = value => {
+    try {
+      const normalized = relativePath(value)
+      return normalized === '.vitepress/data/blog-tree.json' || normalized.startsWith('blog/')
+    } catch { return false }
+  }
+  if (!manifest.files.every(safeOutput)) throw new Error('历史博客同步清单包含管理范围外的路径，停止发布。')
+  if (!scopePath) return manifest.files
+  if (!manifest.entries || typeof manifest.entries !== 'object' || Array.isArray(manifest.entries)) {
+    const scopePrefix = `blog/${scopePath}/`
+    const assetPrefix = `blog/assets/${scopePath}/`
+    return manifest.files.filter(item => item === 'blog/.blog-manifest.json' || item === '.vitepress/data/blog-tree.json' || item.startsWith(scopePrefix) || item.startsWith(assetPrefix))
+  }
+  const paths = new Set(['blog/.blog-manifest.json', '.vitepress/data/blog-tree.json'])
+  for (const [sourcePath, generated] of Object.entries(manifest.entries)) {
+    if (sourcePath && (sourcePath.startsWith('/') || /^[A-Za-z]:/.test(sourcePath) || sourcePath.includes('\\') || sourcePath.split('/').some(part => part === '.' || part === '..'))) {
+      throw new Error('博客同步清单包含无效的源路径，停止发布。')
+    }
+    if (!Array.isArray(generated) || generated.some(item => !safeOutput(item) || !manifest.files.includes(item))) {
+      throw new Error('博客同步清单包含无效的生成路径，停止发布。')
+    }
+    if (!sourcePathInScope(sourcePath, scopePath)) continue
+    for (const relative of generated) paths.add(relative)
+  }
+  return [...paths]
+}
+
+export async function collectPublishPaths(rootDir, syncResult, upstream = '', mode = 'research', requestedScope = '') {
+  const isBlog = mode === 'blog'
+  if (mode !== 'research' && !isBlog) throw new Error(`未知发布模式：${mode}`)
+  const manifestPath = isBlog ? 'blog/.blog-manifest.json' : 'ai/security/.sync-manifest.json'
+  const dataPath = isBlog ? '.vitepress/data/blog-tree.json' : '.vitepress/data/security-notes.json'
+  const scopePath = isBlog ? normalizeScopePath(syncResult.scopePath ?? requestedScope) : ''
+  const scopePrefix = scopePath ? `blog/${scopePath}/` : 'blog/'
+  const scopeAssetPrefix = scopePath ? `blog/assets/${scopePath}/` : 'blog/assets/'
   const historical = []
+  const historicalManaged = new Set()
   for (const ref of ['HEAD', upstream].filter(Boolean)) {
-    const result = await git(rootDir, ['show', `${ref}:ai/security/.sync-manifest.json`], { allowFailure: true })
+    const result = await git(rootDir, ['show', `${ref}:${manifestPath}`], { allowFailure: true })
     if (result.code === 0) {
       const manifest = JSON.parse(result.stdout)
-      if (manifest.version !== 1 || !Array.isArray(manifest.files)) throw new Error('历史同步清单无效，停止发布。')
-      historical.push(...manifest.files)
+      const selected = isBlog ? blogManifestPaths(manifest, scopePath) : manifest.files
+      historical.push(...selected)
+      selected.forEach(item => historicalManaged.add(item))
     }
   }
-  const managed = [...(syncResult.generatedPaths ?? []), ...(syncResult.removedPaths ?? []), ...historical].map(relativePath)
+  let currentBlogManaged = []
+  if (isBlog && await exists(path.join(rootDir, manifestPath))) {
+    const current = JSON.parse(await fs.readFile(path.join(rootDir, manifestPath), 'utf8'))
+    currentBlogManaged = blogManifestPaths(current, scopePath)
+  }
+  const currentManaged = new Set(currentBlogManaged)
+  const fallbackAllowed = item => !scopePath || item.startsWith(scopePrefix) || item.startsWith(scopeAssetPrefix)
+  const rawManaged = [...(syncResult.generatedPaths ?? []), ...(syncResult.removedPaths ?? [])]
+  const managed = [...rawManaged, ...historical, ...(isBlog ? [manifestPath, dataPath] : [])].map(relativePath)
   for (const item of managed) {
-    if (!/^(?:ai\/security\/(?:papers\/|assets\/|\.sync-manifest\.json$)|\.vitepress\/data\/security-notes\.json$)/.test(item)) {
+    const allowed = isBlog
+      ? (item === manifestPath || item === dataPath || currentManaged.has(item) || historicalManaged.has(item) || fallbackAllowed(item))
+      : /^(?:ai\/security\/(?:papers\/|assets\/|\.sync-manifest\.json$)|\.vitepress\/data\/security-notes\.json$)/
+    if (!allowed) {
       throw new Error(`同步器返回了管理范围外的路径：${item}`)
     }
   }
   const selected = []
-  for (const item of new Set([...FEATURE_PATHS, ...managed])) {
+  const featurePaths = isBlog ? BLOG_FEATURE_PATHS : FEATURE_PATHS
+  for (const item of new Set([...featurePaths, ...managed])) {
     const tracked = await git(rootDir, ['ls-files', '--error-unmatch', '--', `:(literal)${item}`], { allowFailure: true })
     const inHead = await git(rootDir, ['cat-file', '-e', `HEAD:${item}`], { allowFailure: true })
     if (tracked.code === 0 || inHead.code === 0 || await exists(path.join(rootDir, item)) || historical.includes(item)) selected.push(item)
@@ -135,14 +211,30 @@ async function removeTemporaryDirectory(tempDir) {
 
 export async function publishResearch({
   rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
-  sourceDir, syncFn, buildFn = defaultBuild, fetchRemote = true, checkOnly = false, log = console.log
+  sourceDir, blogScope, publishMode, syncFn, syncBlogFn, buildFn = defaultBuild, fetchRemote = true, checkOnly = false,
+  log = console.log, commitMessage
 } = {}) {
+  const mode = publishMode || (blogScope != null ? 'blog' : 'research')
   const { remote, upstream } = await checkRepository(rootDir, fetchRemote)
   const head = (await git(rootDir, ['rev-parse', 'HEAD'])).stdout
-  log('正在同步研究笔记和实际引用的图片…')
+  log(mode === 'blog' ? '正在同步博客目录和实际引用的资源…' : '正在同步研究笔记和实际引用的图片…')
+  if (mode === 'blog') {
+    if (!syncBlogFn) ({ syncBlog: syncBlogFn } = await import('./sync-blog.mjs'))
+    // The folder launcher may pass an absolute source path. The synchronizer
+    // validates and resolves it, then returns the normalized relative scopePath
+    // used for publish isolation.
+    const requestedScope = blogScope ?? ''
+    const syncResult = await syncBlogFn({ rootDir, sourceDir, scopePath: requestedScope })
+    const paths = await collectPublishPaths(rootDir, syncResult, upstream, mode, requestedScope)
+    return publishWithSyncResult({ rootDir, sourceDir, syncResult, paths, remote, upstream, head, buildFn, fetchRemote, checkOnly, log, commitMessage: commitMessage || 'docs: publish blog notes' })
+  }
   if (!syncFn) ({ syncResearch: syncFn } = await import('./sync-research.mjs'))
   const syncResult = await syncFn({ rootDir, sourceDir })
-  const paths = await collectPublishPaths(rootDir, syncResult, upstream)
+  const paths = await collectPublishPaths(rootDir, syncResult, upstream, mode)
+  return publishWithSyncResult({ rootDir, sourceDir, syncResult, paths, remote, upstream, head, buildFn, fetchRemote, checkOnly, log, commitMessage: commitMessage || 'docs: publish agent security notes' })
+}
+
+async function publishWithSyncResult({ rootDir, syncResult, paths, remote, upstream, head, buildFn, checkOnly, log, commitMessage }) {
   const allowed = new Set(paths)
   const pending = (await git(rootDir, ['diff', '--name-only', '-z', `${upstream}..HEAD`])).stdout.split('\0').filter(Boolean)
   const unrelatedCommits = pending.filter((item) => !allowed.has(item))
@@ -179,7 +271,7 @@ export async function publishResearch({
         await fs.writeFile(stagePathspec, stagePaths.map(item => `:(top,literal)${item}\0`).join(''))
         await git(rootDir, ['add', '--all', `--pathspec-from-file=${stagePathspec}`, '--pathspec-file-nul'])
       }
-      await git(rootDir, ['commit', '--only', `--pathspec-from-file=${candidate.pathspecPath}`, '--pathspec-file-nul', '-m', 'docs: publish agent security notes'], { inherit: true })
+      await git(rootDir, ['commit', '--only', `--pathspec-from-file=${candidate.pathspecPath}`, '--pathspec-file-nul', '-m', commitMessage], { inherit: true })
       committed = true
       if ((await git(rootDir, ['rev-parse', 'HEAD^{tree}'])).stdout !== candidate.tree) {
         throw new Error('提交内容与构建快照不一致，已停止推送。请检查 Git hooks 或并发改动。')
@@ -197,13 +289,23 @@ export async function publishResearch({
   }
 }
 
+export const publishBlog = (options = {}) => publishResearch({
+  ...options,
+  publishMode: 'blog',
+  blogScope: options.blogScope ?? options.scopePath ?? ''
+})
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const options = {}
   for (let index = 0; index < args.length; index++) {
     if (args[index] === '--check') { options.checkOnly = true; options.fetchRemote = false; continue }
-    if (!['--source', '--root'].includes(args[index]) || !args[index + 1]) throw new Error(`不支持的参数：${args[index]}`)
-    options[args[index] === '--source' ? 'sourceDir' : 'rootDir'] = path.resolve(args[++index])
+    if (args[index] === '--blog') { options.publishMode = 'blog'; options.blogScope = ''; continue }
+    if (!['--source', '--root', '--blog-scope', '--scope'].includes(args[index]) || !args[index + 1]) throw new Error(`不支持的参数：${args[index]}`)
+    const flag = args[index]
+    const value = args[++index]
+    options[flag === '--source' ? 'sourceDir' : flag === '--root' ? 'rootDir' : 'blogScope'] =
+      flag === '--source' || flag === '--root' ? path.resolve(value) : value
   }
   publishResearch(options).catch((error) => {
     console.error(`\n发布失败：${error.message}`)
