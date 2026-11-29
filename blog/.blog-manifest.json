@@ -5,6 +5,7 @@
   "files": [
     ".vitepress/data/blog-tree.json",
     "blog/ai/index.md",
+    "blog/ai/mcp安全论文精读-mcptox与生态系统风险.md",
     "blog/ctf/index.md",
     "blog/index.md",
     "blog/嵌入式/index.md",
@@ -29,6 +30,9 @@
     ],
     "CTF": [
       "blog/ctf/index.md"
+    ],
+    "AI/MCP安全论文精读_MCPTox与生态系统风险.md": [
+      "blog/ai/mcp安全论文精读-mcptox与生态系统风险.md"
     ]
   }
 }

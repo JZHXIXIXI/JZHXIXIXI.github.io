@@ -33,7 +33,15 @@
         "title": "AI",
         "url": "/blog/ai/",
         "directories": [],
-        "notes": []
+        "notes": [
+          {
+            "title": "MCP 工具投毒与生态系统安全：两篇论文精读",
+            "url": "/blog/ai/mcp安全论文精读-mcptox与生态系统风险",
+            "sourcePath": "AI/MCP安全论文精读_MCPTox与生态系统风险.md",
+            "summary": "从 MCPTox 的工具描述投毒基准到 DSN 2026 的 MCP 生态测量，梳理工具元数据、Host 执行校验与 Registry 供应链风险。",
+            "updated": "2026-11-29"
+          }
+        ]
       },
       {
         "path": "CTF",
