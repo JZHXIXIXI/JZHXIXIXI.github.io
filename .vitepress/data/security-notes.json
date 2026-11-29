@@ -1,6 +1,29 @@
 {
   "notes": [
     {
+      "id": "bundle-2508.14925-2510.16558",
+      "slug": "bundle-2508-14925-2510-16558",
+      "title": "MCP 工具投毒与生态系统安全：两篇论文精读",
+      "subtitle": "",
+      "summary": "从 MCPTox 的工具描述投毒基准到 DSN 2026 的 MCP 生态测量，梳理工具元数据、Host 执行校验与 Registry 供应链风险。",
+      "tags": [
+        "智能体安全",
+        "MCP",
+        "工具投毒",
+        "提示注入",
+        "供应链安全"
+      ],
+      "created": "",
+      "updated": "2026-11-29",
+      "published": "2026",
+      "venue": "",
+      "sourceUrl": "https://arxiv.org/abs/2508.14925",
+      "arxivId": "2508.14925",
+      "documentType": "",
+      "readingMinutes": 15,
+      "url": "/ai/security/papers/bundle-2508-14925-2510-16558"
+    },
+    {
       "id": "file-e3a22f266f67b18f",
       "slug": "file-e3a22f266f67b18f",
       "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
