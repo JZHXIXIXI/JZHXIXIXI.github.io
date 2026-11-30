@@ -1,6 +1,54 @@
 {
   "notes": [
     {
+      "id": "2510.16558",
+      "slug": "2510-16558",
+      "title": "MCP 生态系统安全问题：从注册表供应链到 Host 执行边界",
+      "subtitle": "",
+      "summary": "独立精读 Li 与 Gao 的 DSN 2026 论文，系统拆解 MCP 的两阶段攻击面、四类 Host/Server 风险、六个公开分发来源的测量结果，以及 MCPInspect 的检测能力和证据边界。",
+      "tags": [
+        "论文笔记",
+        "智能体安全",
+        "MCP",
+        "工具投毒",
+        "供应链安全",
+        "工具调用"
+      ],
+      "created": "",
+      "updated": "2026-11-30",
+      "published": "2026",
+      "venue": "IEEE/IFIP DSN 2026",
+      "sourceUrl": "https://arxiv.org/abs/2510.16558",
+      "arxivId": "2510.16558",
+      "documentType": "",
+      "readingMinutes": 18,
+      "url": "/ai/security/papers/2510-16558"
+    },
+    {
+      "id": "2508.14925",
+      "slug": "2508-14925",
+      "title": "MCPTox：面向真实 MCP Server 的工具投毒攻击基准——中文精读",
+      "subtitle": "MCPTox：面向真实 MCP Server 的工具投毒攻击基准",
+      "summary": "独立精读 MCPTox：解释工具描述投毒如何在 MCP 注册阶段影响 Agent，并核对三种攻击范式、1,348 个测试案例、20 种模型设置及 ASR 结果。",
+      "tags": [
+        "论文笔记",
+        "智能体安全",
+        "MCP",
+        "工具投毒",
+        "提示注入",
+        "Agent评测"
+      ],
+      "created": "",
+      "updated": "2026-11-30",
+      "published": "2026",
+      "venue": "AAAI 2026",
+      "sourceUrl": "https://arxiv.org/abs/2508.14925",
+      "arxivId": "2508.14925",
+      "documentType": "",
+      "readingMinutes": 14,
+      "url": "/ai/security/papers/2508-14925"
+    },
+    {
       "id": "bundle-2508.14925-2510.16558",
       "slug": "bundle-2508-14925-2510-16558",
       "title": "MCP 工具投毒与生态系统安全：两篇论文精读",
